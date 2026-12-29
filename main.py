@@ -10,7 +10,10 @@ load_dotenv(".env")
 MANAGER_ID = int(os.getenv("CARGO_MANAGER"))
 
 def is_manager(interaction:discord.Interaction):
-    return any(r.id == MANAGER_ID for r in interaction.user.roles)
+    # em DM o usuário não tem cargos (discord.User não tem .roles),
+    # sem isso o comando quebra com AttributeError em vez de negar
+    roles = getattr(interaction.user, "roles", None) or []
+    return any(r.id == MANAGER_ID for r in roles)
 
 async def checar_manager(interaction:discord.Interaction):
     if is_manager(interaction):
@@ -166,7 +169,7 @@ def parsear_duracao(text:str):
         return None
     
     try:
-        valor = int(text[:-1])
+        valor = int(texto[:-1])
     except ValueError:
         return None
     
